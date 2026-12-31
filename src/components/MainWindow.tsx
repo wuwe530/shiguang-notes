@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bold,
   BookOpen,
+  BrainCircuit,
   Check,
   Clock3,
   Code2,
@@ -50,6 +51,7 @@ import type { MarkdownFormat } from "../lib/note-utils";
 import type { AppSettings, Note, NoteColor, NotePatch, ViewMode } from "../types";
 import { defaultSettings, normalizeSettings } from "../lib/settings";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { MindMap } from "./MindMap";
 import { SettingsModal } from "./SettingsModal";
 import { WindowControls } from "./WindowControls";
 
@@ -403,6 +405,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
     { value: "edit", label: "编辑", icon: Edit3 },
     { value: "split", label: "分栏", icon: Columns2 },
     { value: "preview", label: "预览", icon: BookOpen },
+    { value: "mindmap", label: "脑图", icon: BrainCircuit },
   ];
   type FormatButton = { value: MarkdownFormat; label: string; icon: typeof Bold; shortcut?: string };
   const formatGroups: FormatButton[][] = [
@@ -641,7 +644,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                       onChange={(event) => applyPatch(selectedNote.id, { title: event.target.value })}
                       placeholder="无标题笔记"
                       aria-label="笔记标题"
-                      readOnly={viewMode === "preview"}
+                      readOnly={viewMode === "preview" || viewMode === "mindmap"}
                     />
                     <div className="note-heading-meta">
                       <label>
@@ -650,7 +653,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                           value={selectedNote.category}
                           onChange={(event) => applyPatch(selectedNote.id, { category: event.target.value })}
                           aria-label="笔记分类"
-                          readOnly={viewMode === "preview"}
+                          readOnly={viewMode === "preview" || viewMode === "mindmap"}
                         />
                       </label>
                       <span className="meta-date">{formatFullDate(selectedNote.updatedAt)}</span>
@@ -660,7 +663,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                     </div>
                   </div>
 
-                  {viewMode !== "preview" && (
+                  {(viewMode === "edit" || viewMode === "split") && (
                     <div className="format-toolbar" role="toolbar" aria-label="Markdown 排版工具">
                       <div className="format-buttons">
                         {formatGroups.map((group, groupIndex) => (
@@ -684,6 +687,16 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                     </div>
                   )}
 
+                  {viewMode === "mindmap" ? (
+                    <div className="editor-body mode-mindmap">
+                      <MindMap
+                        key={selectedNote.id}
+                        note={selectedNote}
+                        onEdit={() => setViewMode("edit")}
+                        onToast={showToast}
+                      />
+                    </div>
+                  ) : (
                   <div className={`editor-body mode-${viewMode}`}>
                     {viewMode !== "preview" && (
                       <div className="editor-pane">
@@ -729,6 +742,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                       </div>
                     )}
                   </div>
+                  )}
 
                   <footer className="editor-statusbar">
                     <span className={`save-status save-${saveState}`}>
@@ -736,7 +750,7 @@ export function MainWindow({ noteId, onSettingsChange }: MainWindowProps) {
                       {saveState === "saving" ? "正在保存" : saveState === "saved" ? "所有更改已保存" : "保存失败 · Ctrl+S 重试"}
                     </span>
                     <span className="reading-time"><Clock3 size={11} />约 {estimateReadingMinutes(selectedNote.content)} 分钟</span>
-                    <span className="status-format">GFM Markdown</span>
+                    <span className="status-format">{viewMode === "mindmap" ? "Markdown → Mind Map" : "GFM Markdown"}</span>
                     <span className="status-local"><i />本地安全存储</span>
                   </footer>
                 </article>

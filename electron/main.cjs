@@ -404,6 +404,29 @@ function registerIpc() {
     await fs.writeFile(result.filePath, note.content, "utf8");
     return result.filePath;
   });
+  ipcMain.handle("notes:export-diagram", async (event, input) => {
+    const format = input?.format;
+    if (!["svg", "png"].includes(format)) throw new Error("不支持的思维导图格式");
+    if (typeof input?.content !== "string" || !input.content.length) {
+      throw new Error("思维导图内容为空");
+    }
+    if (input.content.length > 30_000_000) throw new Error("思维导图过大，请先折叠部分分支");
+    const title = (typeof input.title === "string" ? input.title.trim() : "") || "无标题笔记";
+    const safeTitle = `${title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80)}-思维导图`;
+    const result = await dialog.showSaveDialog(senderWindow(event), {
+      title: `导出 ${format.toUpperCase()} 思维导图`,
+      defaultPath: path.join(app.getPath("documents"), `${safeTitle}.${format}`),
+      filters: [{ name: format.toUpperCase(), extensions: [format] }],
+    });
+    if (result.canceled || !result.filePath) return null;
+    const output = format === "png" ? Buffer.from(input.content, "base64") : Buffer.from(input.content, "utf8");
+    if (output.length > 25_000_000) throw new Error("图片过大，请先折叠部分分支");
+    if (format === "png" && !output.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+      throw new Error("PNG 数据无效，请重新导出");
+    }
+    await fs.writeFile(result.filePath, output);
+    return result.filePath;
+  });
   ipcMain.handle("settings:get", () => settingsCache);
   ipcMain.handle("settings:set", (_event, patch) => saveSettings(patch));
   ipcMain.handle("window:set-always-on-top", (event, flag) => {

@@ -207,6 +207,30 @@ export const notesApi: FloralApi = {
         return fileName;
       },
     ),
+  exportDiagram: (input) =>
+    desktopOr(
+      () => window.floralApi!.exportDiagram(input),
+      async () => {
+        let blob: Blob;
+        if (input.format === "svg") {
+          blob = new Blob([input.content], { type: "image/svg+xml;charset=utf-8" });
+        } else {
+          const binary = atob(input.content);
+          const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          blob = new Blob([bytes], { type: "image/png" });
+        }
+        const safeTitle = (input.title.trim() || "无标题笔记").replace(/[\\/:*?"<>|]/g, "_");
+        const fileName = `${safeTitle}-思维导图.${input.format}`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+        return fileName;
+      },
+    ),
   getSettings: () =>
     desktopOr(
       () => window.floralApi!.getSettings(),
