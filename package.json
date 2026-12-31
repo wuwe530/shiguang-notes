@@ -1,0 +1,73 @@
+{
+  "name": "floral-notepaper-clone",
+  "version": "1.2.0",
+  "description": "拾光笺：东方纸笺与现代书案融合的本地笔记，支持笺风主题色、宣纸肌理、Markdown 排版、专注写作与桌面磁贴。",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "generate:icon": "node scripts/generate-icon.mjs",
+    "predev": "npm run generate:icon",
+    "dev": "concurrently -k -n renderer,desktop \"vite --host 127.0.0.1\" \"wait-on tcp:127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "dev:renderer": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "prestart": "npm run generate:icon",
+    "start": "electron .",
+    "test": "vitest run",
+    "check:electron": "node --check electron/main.cjs && node --check electron/preload.cjs",
+    "predist": "npm run generate:icon",
+    "dist": "npm run build && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "typescript": "~5.8.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "build": {
+    "appId": "com.shiguangjian.app",
+    "productName": "拾光笺",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "portable": {
+      "artifactName": "拾光笺-${version}-便携版.${ext}"
+    },
+    "asar": true
+  }
+}
