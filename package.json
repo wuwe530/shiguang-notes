@@ -1,7 +1,7 @@
 {
   "name": "floral-notepaper-clone",
-  "version": "1.2.0",
-  "description": "拾光笺：东方纸笺与现代书案融合的本地笔记，支持笺风主题色、宣纸肌理、Markdown 排版、专注写作与桌面磁贴。",
+  "version": "1.3.0",
+  "description": "拾光笺：东方纸笺与现代书案融合的本地笔记，支持 Markdown 思维导图、笺风主题色、宣纸肌理、专注写作与桌面磁贴。",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",

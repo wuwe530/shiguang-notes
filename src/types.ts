@@ -1,4 +1,4 @@
-export type ViewMode = "edit" | "split" | "preview";
+export type ViewMode = "edit" | "split" | "preview" | "mindmap";
 export type ThemeOption = "light" | "dark" | "system";
 export type AccentTheme = "bamboo" | "indigo" | "cinnabar";
 export type NoteColor = "paper" | "sage" | "rose" | "sky" | "amber";
@@ -28,6 +28,12 @@ export type NotePatch = Partial<
   Pick<Note, "title" | "content" | "category" | "color" | "pinned" | "kind">
 >;
 
+export interface DiagramExportInput {
+  title: string;
+  format: "svg" | "png";
+  content: string;
+}
+
 export interface AppSettings {
   theme: ThemeOption;
   accent: AccentTheme;
@@ -44,6 +50,7 @@ export interface FloralApi {
   deleteNote(id: string): Promise<void>;
   importNote(): Promise<Note | null>;
   exportNote(id: string): Promise<string | null>;
+  exportDiagram(input: DiagramExportInput): Promise<string | null>;
   getSettings(): Promise<AppSettings>;
   setSettings(patch: Partial<AppSettings>): Promise<AppSettings>;
   onSettingsChanged(callback: (settings: AppSettings) => void): () => void;
